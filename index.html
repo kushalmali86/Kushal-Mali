@@ -44,7 +44,7 @@
       <nav id="navigation" aria-label="Main">
         <a href="#home" aria-current="location">Home</a>
         <a href="#work">Work</a>
-        <a href="#ai">AI Lab <svg class="ic"><use href="#spark"/></svg></a>
+        <a href="#ai">AI Design <svg class="ic"><use href="#spark"/></svg></a>
         <a href="#experience">Experience</a>
         <a href="#about">About</a>
       </nav>
@@ -121,16 +121,61 @@
       <div id="filter-status" class="sr" role="status"></div>
       <a href="https://www.behance.net/kushalmali1" class="more-work" target="_blank" rel="noopener noreferrer"><strong aria-hidden="true">Bē</strong>More work on Behance</a>
     </section>
-    <section id="ai">
-      <div class="container lab">
+    <section id="ai" aria-labelledby="ai-heading">
+      <div class="container lab ai-practice">
         <div class="lab-text">
-          <div class="eyebrow"><svg class="ic"><use href="#spark"/></svg> AI Lab</div>
-          <h2>Can I trust this <em>insight?</em></h2>
-          <p>At Visionwaves, I design how people read AI summaries, question recommendations and take control when the system gets it wrong.</p>
-          <p>I work with product, frontend and AI teams to test whether people understand the output and know what to do next.</p>
-          <div class="handnote">Try changing the evidence <svg viewBox="0 0 80 42" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4Q25 49 76 16M59 11l18 4-9 17"/></svg></div>
+          <div class="eyebrow"><svg class="ic"><use href="#spark"/></svg> AI product design</div>
+          <h2 id="ai-heading">Making complex AI <em>feel intuitive.</em></h2>
+          <p>At Visionwaves, I design AI-powered enterprise experiences that help people understand what is happening, decide what matters and act with confidence.</p>
+          <p>From conversational interfaces to agent workflows, I focus on making intelligent systems clear, predictable and easy to control.</p>
+          <div class="ai-principles" aria-label="Design principles">
+            <span><svg class="ic"><use href="#check"/></svg> Explainability</span>
+            <span><svg class="ic"><use href="#check"/></svg> Human oversight</span>
+            <span><svg class="ic"><use href="#check"/></svg> Error recovery</span>
+          </div>
         </div>
-        <div class="demo" id="lab-demo"></div>
+        <div class="practice-card">
+          <div class="practice-header">
+            <strong><svg class="ic"><use href="#spark"/></svg> AI interaction patterns</strong>
+            <span>Illustrative UX concepts</span>
+          </div>
+          <div class="practice-selector" role="group" aria-label="Explore AI design patterns">
+            <button type="button" data-practice="insights" aria-pressed="false" aria-controls="practice-insights">AI insights</button>
+            <button type="button" data-practice="agents" aria-pressed="true" aria-controls="practice-agents">Agent workflows</button>
+            <button type="button" data-practice="oversight" aria-pressed="false" aria-controls="practice-oversight">Human control</button>
+          </div>
+          <div class="practice-content">
+            <article class="practice-panel" id="practice-insights" hidden>
+              <h3>Make intelligence understandable.</h3>
+              <p>Connect an AI-generated insight to its evidence and the next meaningful action.</p>
+              <div class="pattern-insight">
+                <div class="pattern-label"><svg class="ic"><use href="#spark"/></svg> AI summary</div>
+                <strong>Recurring issues need attention.</strong>
+                <div class="pattern-evidence"><span class="pattern-label">Evidence</span><span>Related events · Historical context</span></div>
+                <div class="pattern-next"><span class="pattern-label">Next step</span><strong>Investigate contributing factors <span aria-hidden="true">→</span></strong></div>
+              </div>
+            </article>
+            <article class="practice-panel" id="practice-agents">
+              <h3>Make agent activity visible.</h3>
+              <p>Design workflows where users can follow progress, understand handoffs and know when their input is needed.</p>
+              <ol class="pattern-flow" aria-label="Example agent workflow">
+                <li><span class="flow-icon done"><svg class="ic"><use href="#check"/></svg></span><div><strong>Investigate the issue</strong><small>Agent · Evidence collected</small></div><span class="flow-state done">Complete</span></li>
+                <li><span class="flow-icon active"><svg class="ic"><use href="#spark"/></svg></span><div><strong>Recommend an action</strong><small>Agent · Proposed next step</small></div><span class="flow-state active">Ready</span></li>
+                <li><span class="flow-icon waiting"><svg class="ic"><use href="#check"/></svg></span><div><strong>Review and approve</strong><small>Human · Decision checkpoint</small></div><span class="flow-state waiting">Pending</span></li>
+              </ol>
+            </article>
+            <article class="practice-panel" id="practice-oversight" hidden>
+              <h3>Keep people in control.</h3>
+              <p>Make a proposed change explicit, surface its impact and preserve a clear path to approve or decline.</p>
+              <div class="pattern-approval">
+                <div class="approval-top"><span class="pattern-label">Proposed action</span><span class="flow-state waiting">Needs review</span></div>
+                <strong>Apply a recommended workflow change</strong>
+                <div class="approval-context"><div><span class="pattern-label">Before acting</span><span>Review impact and rationale</span></div><div><span class="pattern-label">Safeguard</span><span>Requires human approval</span></div></div>
+                <div class="approval-decisions"><span><svg class="ic"><use href="#check"/></svg> Approve</span><span>Decline</span><small>Example states</small></div>
+              </div>
+            </article>
+          </div>
+        </div>
       </div>
     </section>
     <section class="container section career" id="experience">
