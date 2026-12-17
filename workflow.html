@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Relay · Operations queue</title>
+<style>
+@font-face{font-family:Inter;src:url('assets/inter.woff2') format('woff2');font-weight:100 900;font-display:swap}
+:root{color-scheme:dark;--canvas:#111214;--panel:#1b1c20;--line:#303136;--soft:#a6a7b0;--white:#f8f8fa;--orange:#ff7947;--green:#83dbb4;--blue:#adb6ff;font:16px Inter,Arial,sans-serif;letter-spacing:-.025em;background:var(--canvas);color:var(--white)}
+*{box-sizing:border-box}
+body,h1,h2,h3,p{margin:0}
+button,select,input{font:inherit;letter-spacing:inherit;color:inherit;background:none;border:0;cursor:pointer}
+button{padding:0}
+select option{background:var(--panel)}
+button:not(:disabled):hover,select:hover{color:white}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #ffb491;outline-offset:2px}
+svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+[hidden]{display:none!important}
+header,.tools,.brand,.top,.week,.totals,.legend,.pager,.tabs,.request,.chip,.controls,.titlebar,.action,.owner,.statusline,.daylabel{display:flex;align-items:center}
+.top,.pager,.titlebar,.statusline,header,.totals,.daylabel{justify-content:space-between}
+header{height:66px;border-bottom:1px solid #28292e;padding:0 clamp(18px,3vw,40px)}
+.brand{font-size:23px;font-weight:670;letter-spacing:-.055em;gap:10px}
+.mark{width:31px;height:28px;color:var(--orange);stroke:none;fill:currentColor}
+.context{border-left:1px solid #39393f;color:#b3b4bd;font-size:14px;font-weight:500;letter-spacing:-.02em;padding-left:18px;margin-left:9px}
+.tools{gap:18px}
+.week{position:relative;border:1px solid #393a40;border-radius:9px;background:#1e1f23;color:#dedee4;font-size:14px;font-weight:520}
+.week svg{position:absolute;width:16px;pointer-events:none}
+.week svg:first-child{left:12px}
+.week svg:last-child{right:10px}
+.week select{appearance:none;padding:9px 32px 9px 37px;border-radius:8px}
+.profile,.avatar{flex:none;display:grid;place-items:center;aspect-ratio:1;letter-spacing:-.025em;font-size:13px;font-weight:650}
+.profile{width:34px;border-radius:50%;background:#ffd7bd;color:#5b301f}
+main{width:100%;max-width:1250px;margin:auto;display:grid;grid-template-columns:36% minmax(0,1fr);gap:clamp(14px,2vw,28px);padding:clamp(16px,2.5vw,32px) clamp(18px,3vw,40px);min-height:calc(100svh - 66px)}
+section{min-width:0;position:relative;border:1px solid var(--line);background:var(--panel);border-radius:19px;display:flex;flex-direction:column}
+.summary{padding:clamp(18px,2.5vw,30px);background:linear-gradient(155deg,#222327 0%,#1b1c20 70%)}
+h1,h2,h3{font-weight:590;letter-spacing:-.045em}
+h1{font-size:23px}h2{font-size:18px}
+.summary h2{color:#dedee4;font-size:17px;letter-spacing:-.025em;font-weight:490}
+.totals strong{font-size:clamp(46px,5.7vw,74px);letter-spacing:-.065em;font-weight:550;line-height:1.12}
+.totals{align-items:flex-end;margin:8px 0 19px}
+.totals span{font-size:14px;color:var(--soft);margin-bottom:5px}
+.chart{position:relative;margin:4px 0 23px;flex:1;display:grid;grid-template-columns:repeat(7,1fr);gap:3.2%;min-height:146px}
+.chart:before{content:'';position:absolute;inset:0 0 28px;background:repeating-linear-gradient(to bottom,#393a3f 0 1px,transparent 1px 25%);border-bottom:1px solid #45464b;pointer-events:none}
+.bar{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;color:var(--soft);font-size:13px;border-radius:4px;position:relative;min-width:0}
+.bar b{font-size:13px;font-weight:530;color:#f1cabb;line-height:22px}
+.bar span{height:calc((100% - 52px) * var(--v));min-height:4px;width:100%;background:linear-gradient(180deg,#ff9769 0%,#ff7039 47%,#ee5927 100%);border-radius:7px 7px 2px 2px;box-shadow:inset 0 1px 0 #ffc4a9;transition:opacity .18s,filter .18s,height .32s ease}
+.bar small{font-size:inherit;line-height:19px;margin-top:9px}
+.bar:hover span,.bar[aria-pressed=true] span{filter:brightness(1.2)}
+.chart:has([aria-pressed=true]) .bar[aria-pressed=false] span{opacity:.38}
+.bar[aria-pressed=true] small{color:#ff966d;font-weight:660}
+.breakdown{padding-top:19px;border-top:1px solid #393a40}
+.statusline{font-size:15px;font-weight:550}
+.statusline span{color:#bfc0ca;font-size:14px;font-weight:450}
+.meter{display:flex;gap:3px;height:7px;overflow:hidden;margin:13px 0 14px;border-radius:5px}
+.meter i{background:var(--dot);flex:var(--num);border-radius:2px;transition:flex .2s}
+.legend{justify-content:space-between;gap:5px;flex-wrap:wrap;color:#c9cad1;font-size:13px}
+.legend span,.chip{display:inline-flex;align-items:center;gap:6px}
+.legend span:before,.chip:before{content:'';width:6px;height:6px;background:var(--dot);border-radius:50%;flex:none}
+.s0{--dot:#ff9162;--tint:#392a25}.s1{--dot:var(--blue);--tint:#292c40}.s2{--dot:var(--green);--tint:#21342e}
+.queue{--inset:clamp(17px,2.4vw,29px);overflow:hidden}
+.top{padding:17px var(--inset) 9px;gap:12px;min-height:61px}
+.search{position:relative;display:flex;align-items:center;max-width:43%;color:#abacb7}
+.search svg{position:absolute;left:10px;pointer-events:none;width:16px}
+.search input{min-width:0;width:165px;max-width:100%;border:1px solid #3b3c41;border-radius:9px;padding:8px 7px 8px 33px;background:#191a1e;cursor:text;font-size:14px;color:#ececf1}
+.search input::placeholder{color:#a6a7b0}
+.tabs{border-bottom:1px solid #333439;padding:0 var(--inset);gap:clamp(14px,2.1vw,30px)}
+.tabs button{color:var(--soft);padding:11px 0 13px;position:relative;font-weight:510;font-size:14px;white-space:nowrap}
+.tabs button[aria-pressed=true]{color:var(--white)}
+.tabs button[aria-pressed=true]:after{content:'';position:absolute;bottom:-1px;left:0;right:0;height:2px;background:var(--orange)}
+.daylabel{padding:5px var(--inset);font-size:13px;background:#2c2524;color:#ffb398;min-height:31px}
+.daylabel button{font-weight:550;text-decoration:underline;text-underline-offset:3px}
+.rows{display:grid;grid-template-rows:repeat(4,minmax(60px,1fr));flex:1;margin-inline:calc(var(--inset) - 9px)}
+.request{padding:9px;width:100%;text-align:left;gap:12px;min-width:0;position:relative}
+.request+.request:before{content:'';position:absolute;top:0;left:9px;right:9px;height:1px;background:#303136}
+.request:hover{background:#25262a;border-radius:10px}
+.avatar{width:37px;background:var(--tint);color:var(--fg);border-radius:50%}
+.copy{flex:1;min-width:0}
+.copy b,.copy small{display:block;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.copy b{font-weight:550;font-size:15px;line-height:1.45}
+.copy small{font-size:13px;color:var(--soft);line-height:1.6}
+.chip{background:var(--tint);color:var(--dot);font-weight:540;font-size:13px;letter-spacing:-.01em;border-radius:40px;padding:5px 10px;white-space:nowrap}
+.request svg{width:16px;color:var(--soft)}
+.pager{border-top:1px solid #323338;padding:8px var(--inset);gap:8px;min-height:54px;color:#b6b6c0;font-size:14px}
+.controls{gap:8px}
+.icon{display:grid;place-items:center;width:33px;height:33px;border-radius:9px;background:#28292e;border:1px solid #3a3b40;color:#e7e7eb}
+.icon:enabled:hover{background:#414247}
+.empty{grid-row:1/-1;display:grid;place-content:center;gap:12px;text-align:center;color:#d1d1d5}
+.empty button{color:#ff9c77;text-decoration:underline;text-underline-offset:4px;font-size:14px}
+.details{position:absolute;inset:0;background:var(--panel);z-index:2;padding:20px var(--inset);overflow:auto;display:flex;flex-direction:column;gap:16px;animation:reveal .21s ease-out}
+@keyframes reveal{from{transform:translateX(10%);opacity:.4}}
+.titlebar{font-size:14px;color:var(--soft)}
+.details h2{font-size:24px}
+.owner{gap:10px;color:#d5d5df;font-size:14px}
+.details p{color:#c1c2cb;line-height:1.55;font-size:16px}
+.progress{margin:auto 0 0;display:flex;gap:5px}
+.step{flex:1;font-size:14px;color:#aaaab2;padding-top:10px;border-top:4px solid #34353b;letter-spacing:-.015em}
+.step.live{border-top-color:var(--orange);color:#f9f9fb}
+.step.done{border-top-color:var(--green)}
+.action{justify-content:flex-end;gap:10px}
+.action button{font-size:14px;border-radius:9px;padding:12px 18px;font-weight:570;background:#323338}
+.action button.main{background:var(--orange);color:#28160f}
+.action button:hover{filter:brightness(1.1)}
+@media(max-width:930px){
+  main{grid-template-columns:35% 1fr;padding:16px;gap:14px}
+  .summary{padding:16px}
+  .queue{--inset:16px}
+  .request{gap:9px}
+  .legend span{font-size:12px;gap:4px}
+  .request .avatar{width:32px;font-size:12px}
+  .chip{font-size:12px;padding:5px 8px}
+  .request svg{display:none}
+}
+@media(max-width:745px){
+  header{height:54px;padding:0 14px}
+  .context,.profile{display:none}
+  .brand{font-size:21px;gap:6px}
+  .mark{width:27px}
+  .week select{padding:8px 26px 8px 30px;font-size:13px}
+  .week svg:first-child{left:8px}
+  .week svg:last-child{right:7px}
+  main{display:flex;flex-direction:column;min-height:calc(100svh - 54px);padding:12px;gap:12px}
+  section{border-radius:14px}
+  .summary{display:grid;grid-template-columns:31% 1fr;grid-template-rows:1fr auto;column-gap:14px;padding:16px}
+  .summary h2{font-size:15px;letter-spacing:-.025em}
+  .totals{display:block;margin:5px 0 0}
+  .totals strong{display:block;font-size:42px}
+  .totals span{font-size:13px;display:block;margin:4px 0 0}
+  .chart{min-height:123px;margin:0;align-self:stretch;gap:4%}
+  .bar span{border-radius:4px 4px 1px 1px}
+  .bar b,.bar small{font-size:12px}
+  .breakdown{grid-column:1/-1;padding-top:12px;margin-top:14px}
+  .meter{margin:10px 0}
+  .statusline{font-size:14px}
+  .legend span{font-size:13px}
+  .queue{flex:1;min-height:407px;--inset:15px}
+  .top{min-height:58px;padding-top:13px;padding-bottom:6px}
+  h1{font-size:20px}
+  .tabs{justify-content:space-between;gap:10px}
+  .tabs button{font-size:14px}
+  .request{gap:10px}
+  .request .avatar{display:none}
+  .copy b{font-size:14px;white-space:normal;line-height:1.3}
+  .copy small{font-size:12px;margin-top:3px}
+  .details{gap:13px;padding:15px}
+  .details h2{font-size:21px}
+  .action button{padding:12px}
+  .pager{font-size:13px}
+}
+@media(min-width:440px) and (max-width:745px){.request .avatar{display:grid}.request svg{display:block}}
+@media(max-width:360px){.bar small{font-size:0}.bar small:before{content:attr(data-initial);font-size:12px}.legend span{font-size:12px}.chip{padding:5px 7px}.request{gap:6px}.search input{font-size:13px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><svg class="mark" viewBox="0 0 36 30" aria-hidden="true"><path d="M0 26 10 4h8L8 26Zm11 0L21 4h8L19 26Zm11 0 6-13h8l-6 13Z"/></svg>Relay<span class="context">Operations</span></div>
+  <div class="tools">
+    <div class="week">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18"/></svg>
+      <select id="week" aria-label="Reporting week"><option value="0">Mar 9 – 15, 2026</option><option value="1">Mar 2 – 8, 2026</option></select>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+    </div>
+    <div class="profile" aria-label="Alex Chen">AC</div>
+  </div>
+</header>
+<main>
+  <section class="summary" aria-labelledby="volumeTitle">
+    <div><h2 id="volumeTitle">Weekly requests</h2><div class="totals"><strong id="volume"></strong><span id="openCount"></span></div></div>
+    <div id="chart" class="chart" role="group" aria-label="Filter requests by day"></div>
+    <div class="breakdown">
+      <div class="statusline"><strong>Completion</strong><span id="closed"></span></div>
+      <div class="meter" id="meter" aria-hidden="true"></div><div class="legend" id="legend"></div>
+    </div>
+  </section>
+  <section class="queue" aria-labelledby="queueTitle">
+    <div id="list" style="display:flex;flex:1;flex-direction:column">
+      <div class="top">
+        <h1 id="queueTitle">Work queue</h1>
+        <label class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input type="search" id="search" autocomplete="off" placeholder="Search" aria-label="Search requests"></label>
+      </div>
+      <div class="tabs" role="group" aria-label="Filter requests by status" id="tabs">
+        <button data-status="-1" aria-pressed="true">All</button>
+        <button data-status="0" aria-pressed="false">Open</button>
+        <button data-status="1" aria-pressed="false">Active</button>
+        <button data-status="2" aria-pressed="false">Done</button>
+      </div>
+      <div class="daylabel" id="daylabel" hidden><span id="activeDay"></span><button id="clearDay">Clear day</button></div>
+      <div class="rows" id="rows"></div>
+      <div class="pager"><span id="count" aria-live="polite"></span>
+        <div class="controls">
+          <button class="icon" id="prev" aria-label="Previous requests"><svg viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></button>
+          <button class="icon" id="next" aria-label="Next requests"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
+        </div>
+      </div>
+    </div>
+    <div class="details" id="details" role="region" aria-labelledby="requestTitle" hidden>
+      <div class="titlebar"><span id="requestId"></span><button class="icon" id="close" aria-label="Close details"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div>
+      <h2 id="requestTitle" tabindex="-1"></h2>
+      <div class="owner" id="owner"></div>
+      <p id="description"></p>
+      <div class="progress" id="progress" role="status"></div>
+      <div class="action"><button id="undo">Undo</button><button class="main" id="advance"></button></div>
+    </div>
+  </section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const labels=['Open','Active','Done'], weekdays=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+const people=['Nia Patel','Noah Kim','Sofia Cruz','Alex Morgan','Owen Lee','Ravi Shah','Mae Tran','Ava Hill'];
+const colors=[['#3a3034','#ffbda5'],['#2c3243','#b5cbff'],['#263c36','#a7e3c7'],['#3a3246','#d5b6fa']];
+const tasks=[
+ ['New hire setup','Prepare a laptop and a welcome kit for the new analyst joining the customer success team on Monday.'],
+ ['Studio access','Arrange visitor passes for two freelance designers attending the brand workshop.'],
+ ['Equipment return','Collect a monitor and docking station from the studio. Update the inventory after the handoff.'],
+ ['Software renewal','Review the team’s design software seats and confirm the number needed for the upcoming quarter.'],
+ ['Vendor onboarding','Add the new print vendor to the approved supplier list and attach their contact details.'],
+ ['Office relocation','Coordinate the move of six desks to the new research area on level three.'],
+ ['Team offsite','Reserve a meeting space and arrange transport for the quarterly planning session.'],
+ ['Meeting room repair','Check the projector in room 4B before the afternoon client workshop.'],
+ ['Demo device request','Set aside a phone and tablet for accessibility testing in the product lab.'],
+ ['Event signage','Prepare directional signs for the customer forum and deliver them to reception.'],
+ ['Storage upgrade','Review the extra archive space requested by the media team and update the workspace allocation.'],
+ ['Travel booking','Confirm the itinerary for the research team’s visit to the regional office.'],
+ ['Workspace reset','Reset the project room after the sprint and replenish stationery supplies.'],
+ ['Catering order','Confirm attendance and dietary preferences with the workshop coordinator before placing the order.'],
+ ['Welcome kits','Pack branded notebooks, lanyards and visitor guides for the partner summit.'],
+ ['Screen replacement','Schedule a replacement for the damaged lobby display and confirm delivery.'],
+ ['Printer supplies','Restock the print station and update the reorder threshold for ink.'],
+ ['Archive review','Check the retention schedule for completed projects and label each archive folder.'],
+ ['Shipping labels','Prepare return labels for the demo units on loan to the events team.'],
+ ['Team directory','Verify team ownership and update the directory for the new project structure.'],
+ ['Locker assignment','Assign available lockers to the new support team and send pickup instructions.'],
+ ['Training materials','Distribute the updated onboarding handbook to the new joiners.'],
+ ['Desk reservation','Book three adjacent workstations for the visiting engineering team.'],
+ ['Workshop recording','Organize the training video and captions in the internal learning collection.']
+];
+const volumes=[[2,4,2,6,3,5,2],[1,4,2,3,4,3,3]];
+const data=volumes.map((counts,w)=>counts.flatMap((n,d)=>Array(n).fill(d)).reverse().map((d,i)=>({
+  id:1084-w*24-i,day:d,person:(i+w*3)%people.length,task:(i+w*7)%tasks.length,
+  status:[0,1,2,0,1,2,2,1,2,0,2,1,2,0,0,1,2,2,0,2,2,1,0,2][(i+w*4)%24],history:[]
+})));
+let week=0,day=-1,statusFilter=-1,page=0,selected=null;
+const date=d=>'Mar '+(9-7*week+d);
+const avatar=r=>{
+  const [bg,fg]=colors[r.person%4];
+  return '<span class="avatar" aria-hidden="true" style="--tint:'+bg+';--fg:'+fg+'">'+people[r.person].split(' ').map(x=>x[0]).join('')+'</span>'
+};
+function summary(){
+  const records=data[week],counts=labels.map((_,i)=>records.filter(r=>r.status===i).length);
+  $('volume').textContent=records.length;
+  $('openCount').textContent=counts[0]+' open';
+  $('closed').textContent=Math.round(counts[2]/records.length*100)+'%';
+  $('meter').innerHTML=[2,1,0].filter(i=>counts[i]).map(i=>'<i class="s'+i+'" style="--num:'+counts[i]+'"></i>').join('');
+  $('legend').innerHTML=[2,1,0].map(i=>'<span class="s'+i+'">'+counts[i]+' '+labels[i]+'</span>').join('');
+  const values=volumes[week];
+  [...$('chart').children].forEach((b,i)=>{
+    b.style.setProperty('--v',values[i]/Math.max(...values));
+    b.setAttribute('aria-label',weekdays[i]+', '+date(i)+', '+values[i]+' requests');
+    b.setAttribute('aria-pressed',day===i);
+    b.querySelector('b').textContent=values[i]
+  })
+}
+function render(){
+  summary();
+  $('daylabel').hidden=day<0;
+  $('activeDay').textContent=day>=0?weekdays[day]+', '+date(day):'';
+  [...$('tabs').children].forEach(b=>b.setAttribute('aria-pressed',+b.dataset.status===statusFilter));
+  const query=$('search').value.trim().toLowerCase();
+  const filtered=data[week].filter(r=>(day<0||r.day===day)&&(statusFilter<0||r.status===statusFilter)&&[tasks[r.task][0],people[r.person],'#'+r.id].join(' ').toLowerCase().includes(query));
+  page=Math.min(page,Math.max(0,Math.ceil(filtered.length/4)-1));
+  const start=4*page;
+  $('rows').innerHTML=filtered.slice(start,start+4).map(r=>'<button class="request" data-id="'+r.id+'">'+avatar(r)+'<span class="copy"><b>'+tasks[r.task][0]+'</b><small>#'+r.id+' · '+people[r.person]+'</small></span><span class="chip s'+r.status+'">'+labels[r.status]+'</span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>').join('')||'<div class="empty">No requests match<button id="reset">Clear filters</button></div>';
+  $('count').textContent=filtered.length?(start+1)+'–'+Math.min(start+4,filtered.length)+' of '+filtered.length+' request'+(filtered.length===1?'':'s'):'0 requests';
+  $('prev').disabled=page===0;
+  $('next').disabled=start+4>=filtered.length;
+}
+function detail(){
+  const r=selected;
+  $('requestTitle').textContent=tasks[r.task][0];
+  $('description').textContent=tasks[r.task][1];
+  $('requestId').textContent='Request #'+r.id+' · '+date(r.day);
+  $('owner').innerHTML=avatar(r)+people[r.person];
+  $('progress').innerHTML=labels.map((s,i)=>'<span class="step '+(r.status===i?'live':r.status>i?'done':'')+'" '+(r.status===i?'aria-current="step"':'')+'>'+s+(r.status===i?' •':'')+'</span>').join('');
+  $('undo').hidden=!r.history.length;
+  $('advance').textContent=['Start work','Mark done','Reopen request'][r.status];
+  summary()
+}
+function closeDetails(focus=true){
+  if(!selected)return;
+  const id=selected.id;
+  selected=null;
+  $('list').hidden=false;$('details').hidden=true;render();
+  if(focus)(document.querySelector('[data-id="'+id+'"]')||$('rows').querySelector('button')).focus({preventScroll:true})
+}
+function reset(){
+  day=statusFilter=-1;page=0;$('search').value='';closeDetails(false);render()
+}
+weekdays.forEach((name,i)=>{
+  const b=document.createElement('button');
+  b.className='bar';
+  b.innerHTML='<b></b><span></span><small data-initial="'+name[0]+'">'+name+'</small>';
+  b.onclick=()=>{day=day===i?-1:i;page=0;closeDetails(false);render()};
+  $('chart').append(b)
+});
+$('week').onchange=e=>{week=+e.target.value;reset()};
+$('tabs').onclick=e=>{if(e.target.tagName==='BUTTON'){statusFilter=+e.target.dataset.status;page=0;render()}};
+$('search').oninput=()=>{page=0;render()};
+$('prev').onclick=()=>{page--;render();if($('prev').disabled)$('next').focus()};
+$('next').onclick=()=>{page++;render();if($('next').disabled)$('prev').focus()};
+$('clearDay').onclick=()=>{const prevDay=day;day=-1;page=0;render();$('chart').children[prevDay].focus({preventScroll:true})};
+$('rows').onclick=e=>{
+  if(e.target.id==='reset'){reset();$('search').focus();return}
+  const button=e.target.closest('.request');
+  if(!button)return;
+  selected=data[week].find(r=>r.id===+button.dataset.id);
+  $('list').hidden=true;$('details').hidden=false;detail();
+  $('requestTitle').focus({preventScroll:true})
+};
+$('advance').onclick=()=>{selected.history.push(selected.status);selected.status=(selected.status+1)%3;detail()};
+$('undo').onclick=()=>{if(selected.history.length)selected.status=selected.history.pop();detail();if($('undo').hidden)$('advance').focus()};
+$('close').onclick=()=>closeDetails();
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&selected){e.preventDefault();closeDetails()}});
+render();
+</script>
+</body>
+</html>
