@@ -435,3 +435,5 @@ dialog[open]{animation:reveal .25s ease-out}
 @media(hover:hover){.industry-card:hover .industry-photo{filter:grayscale(0);transform:scale(1.045)}}
 @media(hover:none){.industry-photo{filter:none}}
 @media(max-width:760px){.industry-head{display:block}.industry-head>p{margin-top:14px}.industry-grid{grid-template-columns:1fr;gap:16px}.industry-card,.industry-card.featured{min-height:280px;border-radius:20px}}
+
+.contact-details{display:flex;flex-direction:column;align-items:flex-end;gap:16px}.contact-phone{display:flex;align-items:center;gap:18px}.contact-phone>a:first-child{font-size:clamp(1.4rem,2.1vw,2rem);font-weight:445;letter-spacing:-.045em}.contact-phone .round{flex:none}@media(max-width:760px){.contact-details{align-items:flex-start;gap:12px}.contact-phone{gap:10px}.contact-phone>a:first-child{font-size:clamp(1.15rem,5.25vw,1.65rem)}}
