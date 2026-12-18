@@ -131,16 +131,6 @@ function createDemo(container){
   options.forEach((b,i)=>b.onclick=()=>render(i))
   render(0)
 }
-// The portfolio practice explorer is separate from the selected-work AI Review demo.
-const practiceButtons = $$('.practice-selector button')
-practiceButtons.forEach(button => {
-  button.addEventListener('click', () => {
-    press(practiceButtons, button)
-    $$('.practice-panel').forEach(panel => {
-      panel.hidden = panel.id !== button.getAttribute('aria-controls')
-    })
-  })
-})
 const briefs={
   ai:'When should a team act on an AI summary? Change the evidence behind a support trend. Check the source, try a recovery, or overrule the recommendation and undo the decision.',
   enterprise:'A support lead needs to move from a spike in requests to the work behind it. Select a day in the chart, open a request and change its status. The queue and totals update together.',
