@@ -437,3 +437,10 @@ dialog[open]{animation:reveal .25s ease-out}
 @media(max-width:760px){.industry-head{display:block}.industry-head>p{margin-top:14px}.industry-grid{grid-template-columns:1fr;gap:16px}.industry-card,.industry-card.featured{min-height:280px;border-radius:20px}}
 
 .contact-details{display:flex;flex-direction:column;align-items:flex-end;gap:16px}.contact-phone{display:flex;align-items:center;gap:18px}.contact-phone>a:first-child{font-size:clamp(1.4rem,2.1vw,2rem);font-weight:445;letter-spacing:-.045em}.contact-phone .round{flex:none}@media(max-width:760px){.contact-details{align-items:flex-start;gap:12px}.contact-phone{gap:10px}.contact-phone>a:first-child{font-size:clamp(1.15rem,5.25vw,1.65rem)}}
+
+/* Selected work — real case studies */
+#projects.case-projects{grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(16px,1.7vw,27px)}
+.case-card{min-width:0}.case-card .preview{aspect-ratio:640/388;background:var(--soft);border:1px solid var(--line);border-radius:18px}.case-card .preview img{width:100%;height:100%;object-fit:cover}.case-card:hover .preview img{transform:scale(1.035)}.case-card .pinfo{align-items:flex-start;margin-top:16px}.case-card .pinfo strong{font-size:clamp(1.1rem,1.35vw,1.35rem);line-height:1.25}.case-card .meta{font-size:.82rem}.case-card .pinfo .round{width:34px;height:34px;margin-top:4px}.case-card-desc{display:block;font-size:.89rem;line-height:1.5;color:var(--body);margin-top:8px}.case-card:focus-visible{border-radius:18px}
+[data-mode-view=wireframe] .case-card .preview:after{content:"Case study"}
+@media(max-width:1023px){#projects.case-projects{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 20px}.case-card .pinfo strong{font-size:1.25rem}}
+@media(max-width:599px){#projects.case-projects{grid-template-columns:1fr;gap:30px}.case-card .preview{border-radius:16px}}
