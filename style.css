@@ -444,3 +444,34 @@ dialog[open]{animation:reveal .25s ease-out}
 [data-mode-view=wireframe] .case-card .preview:after{content:"Case study"}
 @media(max-width:1023px){#projects.case-projects{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 20px}.case-card .pinfo strong{font-size:1.25rem}}
 @media(max-width:599px){#projects.case-projects{grid-template-columns:1fr;gap:30px}.case-card .preview{border-radius:16px}}
+
+/* Portfolio outcomes and design decisions */
+#home .role{white-space:normal;text-wrap:balance;line-height:1.2;font-size:clamp(1.05rem,2.03vw,1.94rem)}
+#home .role span{display:inline-block;white-space:nowrap}
+#impact{padding-block:32px 38px;background:var(--faded);border-bottom:1px solid var(--line)}
+#impact .eyebrow{letter-spacing:-.02em;margin-bottom:22px}
+.results,.decisions{display:grid;list-style:none;margin:0;padding:0}
+.results{grid-template-columns:repeat(4,1fr)}
+.results li{display:flex;flex-direction:column;font-weight:550;line-height:1.4}
+.results li+li{border-left:1px solid var(--line);padding-left:clamp(16px,3vw,46px)}
+.results strong{font-size:clamp(2.4rem,3.7vw,3.7rem);letter-spacing:-.055em;line-height:1.06;margin-bottom:8px;font-weight:650}
+.results li:nth-child(n+3) strong,.leadership h2 span{color:var(--accent)}
+.results small{color:var(--body);font-size:.86rem;font-weight:440;margin-top:4px}
+.leadership{border-top:1px solid var(--line);display:grid;grid-template-columns:2fr 3fr;gap:6%}
+.decisions{counter-reset:choice;gap:28px}
+.decisions li{position:relative;padding-left:clamp(42px,4vw,64px);counter-increment:choice}
+.decisions li+li{border-top:1px solid var(--line);padding-top:28px}
+.decisions li:before{content:counter(choice,decimal-leading-zero);position:absolute;left:0;color:var(--accent);font-weight:600;line-height:1.7;font-variant-numeric:tabular-nums}
+.decisions h3{font-size:clamp(1.25rem,1.65vw,1.55rem);line-height:1.25;letter-spacing:-.035em}
+.decisions p{margin:10px 0;color:var(--body);line-height:1.62;max-width:62ch}
+.decisions a{display:inline-block;padding-block:5px;color:var(--accent);font-size:.95rem;font-weight:580}
+.decisions a:hover{text-decoration:underline;text-underline-offset:4px}
+[data-mode-view=wireframe] :is(.results li,.decisions li){outline:1px dashed var(--accent);outline-offset:5px}
+@media(max-width:900px){.leadership{grid-template-columns:1fr;gap:32px}.decisions p{max-width:none}}
+@media(max-width:760px){
+ #home .role{font-size:clamp(1.04rem,4.4vw,1.6rem)}
+ .results{grid-template-columns:repeat(2,1fr);row-gap:26px;font-size:.94rem}
+ .results li:nth-child(odd){padding-left:0;border-left:none}
+ .results small{font-size:.8rem}
+ #impact{padding-block:26px}
+}
