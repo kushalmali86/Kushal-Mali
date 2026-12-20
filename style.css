@@ -435,7 +435,9 @@ dialog[open]{animation:reveal .25s ease-out}
 .results li{display:flex;flex-direction:column;font-weight:550;line-height:1.4}
 .results li+li{border-left:1px solid var(--line);padding-left:clamp(16px,3vw,46px)}
 .results strong{font-size:clamp(2.4rem,3.7vw,3.7rem);letter-spacing:-.055em;line-height:1.06;margin-bottom:8px;font-weight:650}
-.results li:nth-child(n+2) strong{color:var(--accent)}
+.results li:nth-child(n+2){justify-content:center}
+.results li:nth-child(n+2) strong{color:var(--accent);font-size:clamp(1.15rem,2.05vw,1.9rem);line-height:1.15;letter-spacing:-.035em;text-wrap:balance;margin-bottom:4px}
+@media(max-width:760px){.results li:nth-child(n+2){justify-content:flex-start}.results li:nth-child(n+2) strong{font-size:clamp(1rem,4.6vw,1.35rem)}}
 .results small{color:var(--body);font-size:.86rem;font-weight:440;margin-top:4px}
 
 #ai .expertise-card a{margin-top:auto;padding-top:10px;color:var(--accent);font-weight:600}
